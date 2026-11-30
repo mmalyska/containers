@@ -1,1 +1,1 @@
-FROM acore/ac-wotlk-authserver:master@sha256:98d2257bd3a66f879b9f1a23e0ef3913808596d07fd78fe2a04d6d44f9328bae
+FROM acore/ac-wotlk-authserver:master@sha256:21887c020d6f964f0502937fd497f6517aa3c14a6918baa57175ecb1d9cba4b5

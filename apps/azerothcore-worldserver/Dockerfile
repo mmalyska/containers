@@ -1,13 +1,13 @@
-FROM acore/ac-wotlk-worldserver:master@sha256:1eb8ff6cec9434ab9907de6a60c74abcbc2cc32ac8ab0902ae645b8f2b14b5d6 AS builder
+FROM acore/ac-wotlk-worldserver:master@sha256:84f043450e403d3e63a2821ed9017a5b57efe79a8e776191458ff4b15400dae1 AS builder
 
 # renovate: datasource=git-refs depName=https://github.com/azerothcore/azerothcore-wotlk
-ARG AZEROTHCORE_SHA=600a34504170bd96fd91ab0be544d3aa8d00b8be
+ARG AZEROTHCORE_SHA=0cb60ead1d8458f9f00df67d9444e71f29038894
 # renovate: datasource=git-refs depName=https://github.com/azerothcore/mod-solocraft
 ARG MOD_SOLOCRAFT_SHA=59588838988d1b74111d26670d99d0e649014b93
 # renovate: datasource=git-refs depName=https://github.com/azerothcore/mod-ah-bot
 ARG MOD_AHBOT_SHA=c11d8318cbd8714a9980f9464f78e07d3d48a70a
 # renovate: datasource=git-refs depName=https://github.com/azerothcore/mod-transmog
-ARG MOD_TRANSMOG_SHA=d309745c9151ff2ea4202204c1efa991848414bf
+ARG MOD_TRANSMOG_SHA=c13689cbaba4f53f0cfcfaa1fd83a0dae5b36582
 # renovate: datasource=git-refs depName=https://github.com/azerothcore/mod-solo-lfg
 ARG MOD_SOLOLFG_SHA=3821fe1d108ade8d2b7ad6611e41154e05864c65
 
@@ -58,7 +58,7 @@ RUN cmake -B cmake-build \
 
 RUN for f in /azerothcore/env/dist/etc/modules/*.conf.dist; do cp "$f" "${f%.dist}"; done
 
-FROM acore/ac-wotlk-worldserver:master@sha256:1eb8ff6cec9434ab9907de6a60c74abcbc2cc32ac8ab0902ae645b8f2b14b5d6
+FROM acore/ac-wotlk-worldserver:master@sha256:84f043450e403d3e63a2821ed9017a5b57efe79a8e776191458ff4b15400dae1
 
 # Add runtime deps introduced by the Ubuntu 22.04 → 24.04 upgrade in the base image.
 # Mirrors what upstream added in azerothcore-wotlk PR #24459.
