@@ -5,3 +5,13 @@ file:
     exists: true
   /server/entrypoint.sh:
     exists: true
+# https://github.com/aelsabbahy/goss/blob/master/docs/manual.md#command
+command:
+  # The installed .NET runtime must have the major version the server targets
+  # (VS 1.22 moved to .NET 10 while the image still shipped .NET 8).
+  dotnet-runtime-matches-server:
+    exec: >-
+      sh -c 'major=$(grep -o "\"version\": *\"[0-9]*" /server/VintagestoryServer.runtimeconfig.json | grep -o "[0-9]*$");
+      echo "server needs .NET $major";
+      dotnet --list-runtimes | grep -q "Microsoft.NETCore.App $major\."'
+    exit-status: 0
