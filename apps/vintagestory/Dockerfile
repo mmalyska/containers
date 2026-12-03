@@ -7,7 +7,7 @@ RUN apk add --no-cache \
 
 # install server deps
 RUN apk add --no-cache \
-    tar gzip curl dotnet8-runtime zstd sqlite-libs gcompat
+    tar gzip curl dotnet10-runtime zstd sqlite-libs gcompat
 
 RUN mkdir /server
 WORKDIR /server
