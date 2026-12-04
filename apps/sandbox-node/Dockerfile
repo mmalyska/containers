@@ -1,4 +1,4 @@
-FROM ghcr.io/mmalyska/sandbox-base:rolling@sha256:cb3025f498690decf1c659c4f2c4dec14991832427cf5e6317dfbf265f92057d
+FROM ghcr.io/mmalyska/sandbox-base:rolling@sha256:2853243fd5b623ada06d0386ce30b9ce4c214cb732708a564065abe9b9b54a3b
 
 ARG VERSION
 ARG CHANNEL
