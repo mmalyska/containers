@@ -1,7 +1,7 @@
-FROM acore/ac-wotlk-worldserver:master@sha256:84f043450e403d3e63a2821ed9017a5b57efe79a8e776191458ff4b15400dae1 AS builder
+FROM acore/ac-wotlk-worldserver:master@sha256:2cb040817c50b8c67d5ad703f3de0d1f27bcf1671988b088424b558f52a5da87 AS builder
 
 # renovate: datasource=git-refs depName=https://github.com/azerothcore/azerothcore-wotlk
-ARG AZEROTHCORE_SHA=0cb60ead1d8458f9f00df67d9444e71f29038894
+ARG AZEROTHCORE_SHA=b895ce1831e8d4f345ef7ca5ede55d175dd723de
 # renovate: datasource=git-refs depName=https://github.com/azerothcore/mod-solocraft
 ARG MOD_SOLOCRAFT_SHA=59588838988d1b74111d26670d99d0e649014b93
 # renovate: datasource=git-refs depName=https://github.com/azerothcore/mod-ah-bot
@@ -58,7 +58,7 @@ RUN cmake -B cmake-build \
 
 RUN for f in /azerothcore/env/dist/etc/modules/*.conf.dist; do cp "$f" "${f%.dist}"; done
 
-FROM acore/ac-wotlk-worldserver:master@sha256:84f043450e403d3e63a2821ed9017a5b57efe79a8e776191458ff4b15400dae1
+FROM acore/ac-wotlk-worldserver:master@sha256:2cb040817c50b8c67d5ad703f3de0d1f27bcf1671988b088424b558f52a5da87
 
 # Add runtime deps introduced by the Ubuntu 22.04 → 24.04 upgrade in the base image.
 # Mirrors what upstream added in azerothcore-wotlk PR #24459.
