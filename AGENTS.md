@@ -140,6 +140,13 @@ How an app's version moves from upstream to a published image tag:
 - Renovate bot runs hourly and auto-creates PRs for dependency updates
 - Tool versions in Dockerfiles are marked with `# renovate:` comments for automated updates
 
+## Work state
+
+A change finished in one session needs no state file. Work that may outlive the session keeps its state in
+`.plans/<slug>/`: `plan.md` names the branch (`branch: <type>/<slug>`), with `tasks.md` and a `handoff.md` beside it
+(the plan, tasks and handoff resources of the `development-lifecycle` plugin). Keep them current, and commit and push
+the branch at each milestone (skill `development-lifecycle:work-state`), so a fresh agent can continue from git.
+
 ## CI/CD Pipelines
 
 | Workflow | Trigger | Action |
