@@ -17,6 +17,18 @@
       currentValueTemplate: 'master',
       versioningTemplate: 'loose',
     },
+    {
+      customType: 'regex',
+      description: 'Update the agent-platform commit that agent-ntfy and the Paseo plugin come from',
+      managerFilePatterns: [
+        '/apps/dev-workstation/Dockerfile/',
+      ],
+      matchStrings: [
+        '# renovate: datasource=(?<datasource>git-refs) depName=(?<depName>[^\\s]+)\\nARG [A-Z_]+=(?<currentDigest>[0-9a-f]{40})',
+      ],
+      currentValueTemplate: 'main',
+      versioningTemplate: 'loose',
+    },
   ],
   packageRules: [
     {
@@ -59,6 +71,20 @@
       groupName: 'dev-workstation tools',
       schedule: [
         'before 6am on monday',
+      ],
+    },
+    {
+      description: 'Paseo is raised on purpose, after reading its advisories: a PR opens only when it is ticked in the dashboard',
+      matchPackageNames: [
+        '@getpaseo/cli',
+      ],
+      groupName: 'paseo',
+      dependencyDashboardApproval: true,
+      schedule: [
+        'at any time',
+      ],
+      prBodyNotes: [
+        'Read https://github.com/getpaseo/paseo/security/advisories and the release notes first.',
       ],
     },
     {

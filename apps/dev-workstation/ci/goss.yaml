@@ -85,6 +85,28 @@ command:
   env HOME=/tmp codex --version: {exit-status: 0, stdout: ["codex-cli"], timeout: 60000}
   env HOME=/tmp codex --help: {exit-status: 0, timeout: 60000}
   env HOME=/tmp claude --version: {exit-status: 0, stdout: ["Claude Code"], timeout: 60000}
+  env HOME=/tmp paseo --version: {exit-status: 0, timeout: 60000}
+  # Paseo's terminals need the prebuilt node-pty binary of this architecture: there is no compiler to build it.
+  env HOME=/tmp node -e 'require(process.argv[1])' "$(find /opt/mise/installs -path '*/node-pty/lib/index.js' -print -quit)": {exit-status: 0, timeout: 60000}
+  test -z "$(find /opt/mise/installs -type f -name claude -path '*/claude-agent-sdk-linux-*' -print -quit)": {exit-status: 0, timeout: 60000}
+  echo '{}' | env HOME=/tmp agent-ntfy claude: {exit-status: 0, timeout: 60000}
+  test -f /opt/paseo-plugins/platform-resume/paseo-plugin.json: {exit-status: 0, timeout: 60000}
+  test -z "$(find /opt/paseo-plugins \( ! -user root -o -writable \) -print -quit)": {exit-status: 0, timeout: 60000}
+  # A daemon with a required plugin starts only if the plugin loads, here from its read-only directory.
+  paseo-daemon-with-plugin:
+    exec: |
+      export HOME=/tmp/goss-paseo PASEO_HOME=/tmp/goss-paseo/.paseo PASEO_LISTEN=127.0.0.1:6799 \
+        PASEO_RELAY_ENABLED=false PASEO_DICTATION_ENABLED=false
+      rm -rf "$HOME" && mkdir -p "$PASEO_HOME" || exit 1
+      printf '%s' '{"version":1,"pluginsEnabled":true,"plugins":{"platform-resume":{"source":"directory","path":"/opt/paseo-plugins/platform-resume","enabled":true,"required":true}}}' > "$PASEO_HOME/config.json"
+      paseo daemon run > "$HOME/daemon.log" 2>&1 &
+      trap "kill $!" EXIT
+      curl -fsS -o /dev/null --retry 60 --retry-delay 1 --retry-all-errors http://127.0.0.1:6799/api/health \
+        && paseo plugin ls platform-resume \
+        || { tail -n 40 "$HOME/daemon.log" >&2; exit 1; }
+    exit-status: 0
+    stdout: ["platform-resume", "running"]
+    timeout: 120000
   env HOME=/tmp chezmoi --version: {exit-status: 0, timeout: 60000}
   env HOME=/tmp direnv version: {exit-status: 0, timeout: 60000}
   env HOME=/tmp gh --version: {exit-status: 0, timeout: 60000}
