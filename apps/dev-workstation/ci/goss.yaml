@@ -91,7 +91,7 @@ command:
   test -z "$(find /opt/mise/installs -type f -name claude -path '*/claude-agent-sdk-linux-*' -print -quit)": {exit-status: 0, timeout: 60000}
   # Without a push target the hooks do nothing, not even write a log.
   echo '{}' | env -u NTFY_URL -u NTFY_TOKEN HOME=/tmp/goss-ntfy agent-ntfy claude && test ! -e /tmp/goss-ntfy: {exit-status: 0, timeout: 60000}
-  jq -e '.hooks.Stop and .hooks.Notification' /etc/claude-code/managed-settings.d/agent-ntfy.json: {exit-status: 0, timeout: 60000}
+  env HOME=/tmp jq -e '.hooks.Stop and .hooks.Notification' /etc/claude-code/managed-settings.d/agent-ntfy.json: {exit-status: 0, timeout: 60000}
   # Codex must treat the hooks as managed: others wait, silently, until a person trusts them in /hooks.
   codex-managed-hooks:
     exec: |
