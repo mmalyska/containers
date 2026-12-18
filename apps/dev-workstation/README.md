@@ -27,7 +27,9 @@ added to the image.
 
 For agent pods the image carries [Paseo](https://paseo.sh) (`paseo`), the push hook `/usr/local/bin/agent-ntfy` and the
 Paseo plugin `/opt/paseo-plugins/platform-resume`. The last two come from the
-[agent-platform](https://github.com/mmalyska/agent-platform) commit in `AGENT_PLATFORM_SHA`. The image never starts Paseo:
+[agent-platform](https://github.com/mmalyska/agent-platform) commit in `AGENT_PLATFORM_SHA`. The hooks that call
+`agent-ntfy` are system-wide (`/etc/claude-code/managed-settings.d/agent-ntfy.json`, `/etc/codex/hooks.json`); they do
+nothing unless `NTFY_URL` and `NTFY_TOKEN` are set. The image never starts Paseo:
 a pod that wants it runs `paseo daemon run` and enables the plugin in its Paseo config. Paseo's own update button does
 not work here, since `/opt/mise` is not writable: update the image instead.
 
