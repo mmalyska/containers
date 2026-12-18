@@ -89,7 +89,21 @@ command:
   # Paseo's terminals need the prebuilt node-pty binary of this architecture: there is no compiler to build it.
   env HOME=/tmp node -e 'require(process.argv[1])' "$(find /opt/mise/installs -path '*/node-pty/lib/index.js' -print -quit)": {exit-status: 0, timeout: 60000}
   test -z "$(find /opt/mise/installs -type f -name claude -path '*/claude-agent-sdk-linux-*' -print -quit)": {exit-status: 0, timeout: 60000}
-  echo '{}' | env HOME=/tmp agent-ntfy claude: {exit-status: 0, timeout: 60000}
+  # Without a push target the hooks do nothing, not even write a log.
+  echo '{}' | env -u NTFY_URL -u NTFY_TOKEN HOME=/tmp/goss-ntfy agent-ntfy claude && test ! -e /tmp/goss-ntfy: {exit-status: 0, timeout: 60000}
+  jq -e '.hooks.Stop and .hooks.Notification' /etc/claude-code/managed-settings.d/agent-ntfy.json: {exit-status: 0, timeout: 60000}
+  # Codex must treat the hooks as managed: others wait, silently, until a person trusts them in /hooks.
+  codex-managed-hooks:
+    exec: |
+      export HOME=/tmp/goss-codex CODEX_HOME=/tmp/goss-codex/.codex
+      mkdir -p "$CODEX_HOME" || exit 1
+      { printf '%s\n' '{"id":1,"method":"initialize","params":{"clientInfo":{"name":"goss","version":"0"}}}' \
+          '{"method":"initialized"}' '{"id":2,"method":"hooks/list","params":{"cwds":["/workspaces"]}}'; sleep 10; } \
+        | codex app-server 2>/dev/null \
+        | jq -r 'select(.id == 2).result.data[0].hooks[] | [.sourcePath, .eventName, .trustStatus] | join(" ")'
+    exit-status: 0
+    stdout: ["/etc/codex/hooks.json stop managed", "/etc/codex/hooks.json permissionRequest managed"]
+    timeout: 60000
   test -f /opt/paseo-plugins/platform-resume/paseo-plugin.json: {exit-status: 0, timeout: 60000}
   test -z "$(find /opt/paseo-plugins \( ! -user root -o -writable \) -print -quit)": {exit-status: 0, timeout: 60000}
   # A daemon with a required plugin starts only if the plugin loads, here from its read-only directory.
