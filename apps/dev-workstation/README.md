@@ -25,6 +25,12 @@ added to the image.
 `openssh-server` is installed so that a workspace can run `sshd` as `vscode` on an unprivileged port (the
 `agent-workspace` template does; the image never starts it and ships no host keys).
 
+For agent pods the image carries [Paseo](https://paseo.sh) (`paseo`), the push hook `/usr/local/bin/agent-ntfy` and the
+Paseo plugin `/opt/paseo-plugins/platform-resume`. The last two come from the
+[agent-platform](https://github.com/mmalyska/agent-platform) commit in `AGENT_PLATFORM_SHA`. The image never starts Paseo:
+a pod that wants it runs `paseo daemon run` and enables the plugin in its Paseo config. Paseo's own update button does
+not work here, since `/opt/mise` is not writable: update the image instead.
+
 The user is `vscode`, UID 1000. The mise and direnv hooks are in
 `/etc/bash.bashrc` and the git defaults in `/etc/gitconfig`. Claude Code's auto-updater is
 off, since `/opt/mise` is not writable: update the image instead.

@@ -5,6 +5,9 @@ ARG VERSION
 ARG CHANNEL
 # renovate: datasource=github-releases depName=jdx/mise
 ARG MISE_VERSION=v2026.12.4
+# The commit that agent-ntfy and the Paseo plugin are taken from.
+# renovate: datasource=git-refs depName=https://github.com/mmalyska/agent-platform
+ARG AGENT_PLATFORM_SHA=268f33305a8ac85848cc2ca25325a851ad10a9a0
 
 LABEL devcontainer.metadata='[{"remoteUser":"vscode","containerUser":"vscode","mounts":["source=dev-workstation-cache,target=/cache,type=volume"]}]'
 
@@ -39,13 +42,26 @@ ENV LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 
 COPY apps/dev-workstation/mise.toml /etc/mise/config.toml
 
+# The Claude Agent SDK that Paseo depends on brings its own Claude Code binaries (about 370 MB each).
+# Paseo only starts the `claude` it finds on PATH, so they are removed in the layer that installs them.
 RUN case "$(dpkg --print-architecture)" in amd64) arch=x64 ;; arm64) arch=arm64 ;; esac \
     && asset="mise-${MISE_VERSION}-linux-${arch}" base="https://github.com/jdx/mise/releases/download/${MISE_VERSION}" \
     && curl -fsSL --retry 5 "$base/$asset" -o /usr/local/bin/mise \
     && echo "$(curl -fsSL --retry 5 "$base/SHASUMS256.txt" | grep "$asset\$" | cut -d' ' -f1)  /usr/local/bin/mise" | sha256sum --check --quiet \
     && chmod 755 /usr/local/bin/mise \
     && MISE_DATA_DIR=/opt/mise mise install --yes \
+    && find /opt/mise/installs -type f -name claude -path '*/claude-agent-sdk-linux-*' -delete \
     && rm -rf /opt/mise/downloads /root/.cache /root/.local
+
+# Root-owned, so an agent cannot change the plugin its daemon runs. Fetching by commit makes git verify the content.
+RUN git init --quiet /tmp/agent-platform \
+    && cd /tmp/agent-platform \
+    && git fetch --quiet --depth 1 https://github.com/mmalyska/agent-platform "${AGENT_PLATFORM_SHA}" \
+    && git checkout --quiet FETCH_HEAD \
+    && install -D -m 755 scripts/agent-ntfy /usr/local/bin/agent-ntfy \
+    && mkdir /opt/paseo-plugins \
+    && cp -r plugins/platform-resume /opt/paseo-plugins/ \
+    && rm -rf /tmp/agent-platform
 
 # Set after the install, which would otherwise leave its downloads in the image. Rebuildable
 # caches stay off the backed-up volumes. Only /cache itself can be relied on: a mount there

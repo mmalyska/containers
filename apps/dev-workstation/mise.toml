@@ -27,6 +27,8 @@ bitwarden-secrets-manager = "2.1.0"
 coder = "2.40.0"
 codex = "0.166.0"
 claude = "2.1.336"
+# Keep it at or above `requirements.paseo` of the platform-resume plugin (Dockerfile, AGENT_PLATFORM_SHA).
+"npm:@getpaseo/cli" = "0.21.5"
 chezmoi = "2.74.2"
 direnv = "2.38.2"
 gh = "2.106.1"
