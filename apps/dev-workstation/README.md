@@ -25,11 +25,13 @@ added to the image.
 `openssh-server` is installed so that a workspace can run `sshd` as `vscode` on an unprivileged port (the
 `agent-workspace` template does; the image never starts it and ships no host keys).
 
-For agent pods the image carries [Paseo](https://paseo.sh) (`paseo`), the push hook `/usr/local/bin/agent-ntfy` and the
-Paseo plugin `/opt/paseo-plugins/platform-resume`. The last two come from the
+For agent pods the image carries [Paseo](https://paseo.sh) (`paseo`), the push hook `/usr/local/bin/agent-ntfy`, the
+Paseo plugin `/opt/paseo-plugins/platform-resume`, the agent rules in `/opt/agent-rules/` (orchestrator, sub-agent,
+reviewer, models) and `/usr/local/bin/review-watch`, the watch over the reviewer. All but Paseo come from the
 [agent-platform](https://github.com/mmalyska/agent-platform) commit in `AGENT_PLATFORM_SHA`. The hooks that call
 `agent-ntfy` are system-wide (`/etc/claude-code/managed-settings.d/agent-ntfy.json`, `/etc/codex/hooks.json`); they do
-nothing unless `NTFY_URL` and `NTFY_TOKEN` are set. The image never starts Paseo:
+nothing unless `NTFY_URL` and `NTFY_TOKEN` are set. The Claude Code file also turns off AI attribution in commits and pull
+requests. All of these are owned by root, so an agent cannot change them. The image never starts Paseo:
 a pod that wants it runs `paseo daemon run` and enables the plugin in its Paseo config. Paseo's own update button does
 not work here, since `/opt/mise` is not writable: update the image instead.
 

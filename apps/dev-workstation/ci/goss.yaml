@@ -92,6 +92,13 @@ command:
   # Without a push target the hooks do nothing, not even write a log.
   echo '{}' | env -u NTFY_URL -u NTFY_TOKEN HOME=/tmp/goss-ntfy agent-ntfy claude && test ! -e /tmp/goss-ntfy: {exit-status: 0, timeout: 60000}
   env HOME=/tmp jq -e '.hooks.Stop and .hooks.Notification' /etc/claude-code/managed-settings.d/agent-ntfy.json: {exit-status: 0, timeout: 60000}
+  # The managed settings turn off AI attribution, whatever the home directory says.
+  env HOME=/tmp jq -e '.attribution.commit == "" and .attribution.pr == "" and .includeCoAuthoredBy == false' /etc/claude-code/managed-settings.d/agent-ntfy.json: {exit-status: 0, timeout: 60000}
+  # The agent rules: all four, owned by root and not writable.
+  test -f /opt/agent-rules/orchestrator.md -a -f /opt/agent-rules/sub-agent.md -a -f /opt/agent-rules/reviewer.md -a -f /opt/agent-rules/models.md: {exit-status: 0, timeout: 60000}
+  test -z "$(find /opt/agent-rules \( ! -user root -o -writable \) -print -quit)": {exit-status: 0, timeout: 60000}
+  # review-watch runs, and refuses to start without the repositories it watches.
+  env -u REVIEW_WATCH_REPOS HOME=/tmp/goss-watch review-watch --once 2>&1 | grep -q REVIEW_WATCH_REPOS && test -x /usr/local/bin/review-watch: {exit-status: 0, timeout: 60000}
   # Codex must treat the hooks as managed: others wait, silently, until a person trusts them in /hooks.
   codex-managed-hooks:
     exec: |
