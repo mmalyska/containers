@@ -1,1 +1,17 @@
+# The last matching line wins. rudi-the-brain and the owner may approve everything, except the paths below.
 * @rudi-the-brain @mmalyska
+
+# The owner's paths: an approval by rudi-the-brain does not count here.
+# Workflows, CODEOWNERS itself, the agents' rules.
+/.github/ @mmalyska
+AGENTS.md @mmalyska
+CLAUDE.md @mmalyska
+.claude/ @mmalyska
+
+# The approval of work: plans and specs. tasks.md and handoff.md stay with the agents.
+/.plans/**/plan.md @mmalyska
+/.plans/**/spec.md @mmalyska
+
+# The agents' own image; the program that handles secrets.
+/apps/dev-workstation/ @mmalyska
+/apps/argocd-secret-replacer/ @mmalyska
