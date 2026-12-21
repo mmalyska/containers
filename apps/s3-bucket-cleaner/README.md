@@ -9,6 +9,7 @@ the prefix only select what is listed. The script then changes the keys before i
 - `%` followed by two hexadecimal digits is decoded: for an old `database/a%20b` it deletes `database/a b`.
 - A line break splits a key in two, and each part is deleted as a key of its own.
 - Quotes and backslashes are dropped, or end the run early.
+- Spaces and tabs at the start of a key are dropped.
 
 Do not use it on a bucket whose keys can contain any of these.
 
