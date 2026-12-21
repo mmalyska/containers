@@ -7,7 +7,7 @@ ARG CHANNEL
 ARG MISE_VERSION=v2026.12.4
 # The commit that agent-ntfy, its hooks, the agent rules, review-watch, merge-gate and the Paseo plugin are taken from.
 # renovate: datasource=git-refs depName=https://github.com/mmalyska/agent-platform
-ARG AGENT_PLATFORM_SHA=45470862b61b84d3866bd7a47fe417879015f3e7
+ARG AGENT_PLATFORM_SHA=ba1c665e5aa30fa1ca6c45a9d23705750685389a
 
 LABEL devcontainer.metadata='[{"remoteUser":"vscode","containerUser":"vscode","mounts":["source=dev-workstation-cache,target=/cache,type=volume"]}]'
 
