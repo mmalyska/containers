@@ -22,6 +22,8 @@ docker run --rm \
 - **Prefix:** `KEEP_NEWEST` counts everything under the prefix together. If several backup jobs share it, run the cleaner once per job.
 - **Permissions:** `s3:ListBucket` on the bucket and `s3:DeleteObject` on its objects. The credentials come from the usual AWS settings.
 - **Other S3 servers:** set `AWS_ENDPOINT_URL_S3`. The server must support `encoding-type=url` when it lists objects.
+- **Keys that are written again:** an old object that is replaced between the listing and its deletion is deleted with its new content. Use the
+  cleaner for objects that get a new key each time, as backups with a date in their name do.
 - **Versioned buckets:** an object gets a delete marker, its older versions stay.
 - **Errors:** a missing setting or a listing that fails deletes nothing. If an object cannot be deleted, the run goes on with the others. All of
   these end with an exit code other than 0. The last line of the output says how many objects were found, deleted and failed.

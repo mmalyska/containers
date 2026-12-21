@@ -5,8 +5,10 @@ set -euo pipefail
 : "${BUCKET:?is not set}" "${OLDER_THAN:?is not set}"
 # May be empty, which means the whole bucket, but only on purpose.
 : "${S3_PREFIX?is not set}"
+# date reads blanks as today, which would select nearly everything.
+[[ "$OLDER_THAN" =~ [^[:space:]] ]] || { echo "OLDER_THAN is blank" >&2; exit 1; }
 keep="${KEEP_NEWEST:-24}"
-[[ "$keep" =~ ^[0-9]+$ ]] || { echo "KEEP_NEWEST is not a number: $keep" >&2; exit 1; }
+[[ "$keep" =~ ^[0-9]{1,9}$ ]] || { echo "KEEP_NEWEST is not a number of at most 9 digits: $keep" >&2; exit 1; }
 cutoff="$(date -d "$OLDER_THAN" '+%Y-%m-%d')"
 
 # With an explicit --encoding-type the CLI leaves the keys encoded, so they are decoded once, here. Without it the CLI

@@ -10,6 +10,9 @@ command:
   env -u BUCKET OLDER_THAN='7 days ago' S3_PREFIX=x /entrypoint.sh: {exit-status: 1, stderr: ["BUCKET"], timeout: 10000}
   env -u S3_PREFIX BUCKET=b OLDER_THAN='7 days ago' /entrypoint.sh: {exit-status: 1, stderr: ["S3_PREFIX"], timeout: 10000}
   env BUCKET=b S3_PREFIX=x OLDER_THAN= /entrypoint.sh: {exit-status: 1, stderr: ["OLDER_THAN"], timeout: 10000}
+  env BUCKET=b S3_PREFIX=x OLDER_THAN='   ' /entrypoint.sh: {exit-status: 1, stderr: ["OLDER_THAN"], timeout: 10000}
+  # Too large for bash, which would turn it into 0.
+  env BUCKET=b S3_PREFIX=x OLDER_THAN='7 days ago' KEEP_NEWEST=18446744073709551616 /entrypoint.sh: {exit-status: 1, stderr: ["KEEP_NEWEST"], timeout: 10000}
   # A stand-in for aws: the script keeps the newest object although it is old, and deletes exactly the others.
   deletes-the-right-keys:
     exec: |
