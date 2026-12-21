@@ -5,9 +5,9 @@ ARG VERSION
 ARG CHANNEL
 # renovate: datasource=github-releases depName=jdx/mise
 ARG MISE_VERSION=v2026.12.4
-# The commit that agent-ntfy, its hooks, the agent rules, review-watch and the Paseo plugin are taken from.
+# The commit that agent-ntfy, its hooks, the agent rules, review-watch, merge-gate and the Paseo plugin are taken from.
 # renovate: datasource=git-refs depName=https://github.com/mmalyska/agent-platform
-ARG AGENT_PLATFORM_SHA=7b86456f026c12c0b0413c099082b9b609c7d721
+ARG AGENT_PLATFORM_SHA=45470862b61b84d3866bd7a47fe417879015f3e7
 
 LABEL devcontainer.metadata='[{"remoteUser":"vscode","containerUser":"vscode","mounts":["source=dev-workstation-cache,target=/cache,type=volume"]}]'
 
@@ -63,6 +63,7 @@ RUN git init --quiet /tmp/agent-platform \
     && install -D -m 644 scripts/hooks/claude-code.json /etc/claude-code/managed-settings.d/agent-ntfy.json \
     && install -D -m 644 scripts/hooks/codex.json /etc/codex/hooks.json \
     && install -D -m 755 scripts/review-watch /usr/local/bin/review-watch \
+    && install -D -m 755 scripts/merge-gate /usr/local/bin/merge-gate \
     && install -d -m 755 /opt/agent-rules \
     && install -m 644 agent-rules/*.md /opt/agent-rules/ \
     && mkdir /opt/paseo-plugins \
