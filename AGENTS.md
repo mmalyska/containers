@@ -147,6 +147,14 @@ A change finished in one session needs no state file. Work that may outlive the 
 (the plan, tasks and handoff resources of the `development-lifecycle` plugin). Keep them current, and commit and push
 the branch at each milestone (skill `development-lifecycle:work-state`), so a fresh agent can continue from git.
 
+A pull request for an approved plan names it in two lines of its description, which a script reads (`merge-gate` of
+[agent-platform](https://github.com/mmalyska/agent-platform/blob/main/scripts/merge-gate.md)):
+
+```text
+Plan: <owner>/<repository>:<path of plan.md>
+Task: T03
+```
+
 ## CI/CD Pipelines
 
 | Workflow | Trigger | Action |
