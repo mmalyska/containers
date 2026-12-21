@@ -5,3 +5,38 @@ file:
     exists: true
   /entrypoint.sh:
     exists: true
+command:
+  # Without its settings the script stops before it calls S3.
+  env -u BUCKET OLDER_THAN='7 days ago' S3_PREFIX=x /entrypoint.sh: {exit-status: 1, stderr: ["BUCKET"], timeout: 10000}
+  env -u S3_PREFIX BUCKET=b OLDER_THAN='7 days ago' /entrypoint.sh: {exit-status: 1, stderr: ["S3_PREFIX"], timeout: 10000}
+  env BUCKET=b S3_PREFIX=x OLDER_THAN= /entrypoint.sh: {exit-status: 1, stderr: ["OLDER_THAN"], timeout: 10000}
+  env BUCKET=b S3_PREFIX=x OLDER_THAN='   ' /entrypoint.sh: {exit-status: 1, stderr: ["OLDER_THAN"], timeout: 10000}
+  # Too large for bash, which would turn it into 0.
+  env BUCKET=b S3_PREFIX=x OLDER_THAN='7 days ago' KEEP_NEWEST=18446744073709551616 /entrypoint.sh: {exit-status: 1, stderr: ["KEEP_NEWEST"], timeout: 10000}
+  # A stand-in for aws: the script keeps the newest object although it is old, and deletes exactly the others.
+  deletes-the-right-keys:
+    exec: |
+      mkdir -p /tmp/ok && cat > /tmp/ok/aws <<'EOF'
+      #!/bin/bash
+      if [ "$2" = list-objects-v2 ]; then
+        echo '{"Contents":[{"Key":"a%2520b","LastModified":"2020-01-01T00:00:00+00:00"},{"Key":"+c%0Ad%27%2B","LastModified":"2020-01-02T00:00:00+00:00"},{"Key":"newest","LastModified":"2020-01-03T00:00:00+00:00"}]}'
+      else
+        echo "$4" >> /tmp/ok/deleted
+      fi
+      EOF
+      chmod +x /tmp/ok/aws && rm -f /tmp/ok/deleted
+      PATH=/tmp/ok:$PATH BUCKET=b S3_PREFIX= OLDER_THAN='7 days ago' KEEP_NEWEST=1 /entrypoint.sh && cat /tmp/ok/deleted
+    exit-status: 0
+    stdout:
+      - "3 objects found, 2 from before"
+      - '{"Bucket":"b","Key":"a%20b"}'
+      - '{"Bucket":"b","Key":" c\nd''+"}'
+      - '!"Key":"newest"'
+    timeout: 20000
+  # A listing that fails is a failed run.
+  a-failed-listing-fails:
+    exec: |
+      mkdir -p /tmp/bad && printf '#!/bin/bash\nexit 254\n' > /tmp/bad/aws && chmod +x /tmp/bad/aws
+      PATH=/tmp/bad:$PATH BUCKET=b S3_PREFIX= OLDER_THAN='7 days ago' /entrypoint.sh
+    exit-status: 254
+    timeout: 20000

@@ -19,5 +19,6 @@ def urldecode:
 
   # Note that URL-encoding implies percent-encoded UTF-8 octets, so we have to
   # manually reassemble these into codepoints for implode
-  gsub("(?<m>(?:%[0-9a-fA-F]{2})+)"; .m | explode | bytes | codepoints | implode);
+  # An encoded key has "+" for a space, and "%2B" for a plus sign.
+  gsub("\\+"; " ") | gsub("(?<m>(?:%[0-9a-fA-F]{2})+)"; .m | explode | bytes | codepoints | implode);
 #/urldecode
