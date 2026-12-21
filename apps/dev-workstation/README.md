@@ -17,6 +17,10 @@ Caches for Go, npm, uv, pip, Helm, Terraform, pre-commit and mise go to `/cache`
 of backups and can be deleted at any time. On Kubernetes, mount an `emptyDir` there. Devcontainers
 get a shared `dev-workstation-cache` volume from the image label.
 
+`go install` writes to `$HOME/go/bin`, on the home volume (`MISE_GO_SET_GOBIN=false` in the image;
+mise would otherwise set `GOBIN` to the read-only bin directory of the Go install). That directory is
+not on `PATH`: add it, or install the tool with `mise use -g go:<module>`.
+
 There is no `sudo`, so add a tool with `mise use -g <tool>`, or a `mise.toml` in a repository
 and `mise install`. These go to the home volume, and a repository's versions take priority over
 the image's in interactive shells. Scripts get them through `mise exec`. `apt` packages have to be

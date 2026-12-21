@@ -15,6 +15,10 @@ LABEL devcontainer.metadata='[{"remoteUser":"vscode","containerUser":"vscode","m
 # mise reads image tools from there and installs new ones into the home volume.
 ENV MISE_SHARED_INSTALL_DIRS=/opt/mise/installs DISABLE_AUTOUPDATER=1
 
+# By default mise's Go support sets GOBIN to the bin directory of the Go install, which is in
+# the read-only /opt/mise, so `go install` fails. Off, Go uses its own default, $HOME/go/bin.
+ENV MISE_GO_SET_GOBIN=false
+
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       bash-completion \
