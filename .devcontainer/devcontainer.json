@@ -1,7 +1,7 @@
 {
   "name": "containers",
   // The shared dev-workstation image (built here, apps/dev-workstation) provides task, cue, go and goss.
-  "image": "ghcr.io/mmalyska/dev-workstation:2.0.0@sha256:d9b6c255cb1d304ca83c63cf757f422360b0ca82bb5f900d76f2bf10704620a1",
+  "image": "ghcr.io/mmalyska/dev-workstation:2.0.0@sha256:22fac98750500eaac463da86acaee8dce14a948845f80bfa0aca43a321a2af0f",
   // Docker-in-Docker lets `task test` (docker buildx and dgoss) run inside the container.
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:4": {
