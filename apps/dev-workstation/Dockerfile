@@ -4,10 +4,10 @@ FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5
 ARG VERSION
 ARG CHANNEL
 # renovate: datasource=github-releases depName=jdx/mise
-ARG MISE_VERSION=v2026.12.4
+ARG MISE_VERSION=v2026.12.16
 # The commit that agent-ntfy, its hooks, the agent rules, review-watch, merge-gate and the Paseo plugin are taken from.
 # renovate: datasource=git-refs depName=https://github.com/mmalyska/agent-platform
-ARG AGENT_PLATFORM_SHA=85b93e54d68932579304cbe3e841ee15f02bb109
+ARG AGENT_PLATFORM_SHA=2ce188da5b8b6db46aa5985a01938330cc155032
 
 LABEL devcontainer.metadata='[{"remoteUser":"vscode","containerUser":"vscode","mounts":["source=dev-workstation-cache,target=/cache,type=volume"]}]'
 
