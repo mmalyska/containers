@@ -114,6 +114,8 @@ command:
   env -u REVIEW_WATCH_REPOS HOME=/tmp/goss-watch review-watch --once 2>&1 | grep -q REVIEW_WATCH_REPOS && test -x /usr/local/bin/review-watch: {exit-status: 0, timeout: 60000}
   # merge-gate runs with the image's Python, and counts an answer it cannot get as an error (exit 2), never as a yes.
   test "$(stat -c %U:%a /usr/local/bin/merge-gate)" = root:755 && env HOME=/tmp merge-gate --help | grep -q 'usage. merge-gate': {exit-status: 0, timeout: 60000}
+  # merge-pr, merge-watch and merge-report: installed root-owned, and they run with the image's own tools.
+  test "$(stat -c %U:%a /usr/local/bin/merge-pr /usr/local/bin/merge-watch /usr/local/bin/merge-report | sort -u)" = root:755 && env HOME=/tmp merge-pr --help | grep -q 'usage. merge-pr' && env HOME=/tmp merge-watch --help | grep -q 'usage. merge-watch' && env HOME=/tmp merge-report --bogus 2>&1 | grep -q 'usage. merge-report': {exit-status: 0, timeout: 60000}
   merge-gate-without-github:
     exec: env -u GITHUB_TOKEN -u GH_TOKEN HOME=/tmp merge-gate mmalyska/agent-platform 1
     exit-status: 2
