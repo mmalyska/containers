@@ -5,9 +5,9 @@ ARG VERSION
 ARG CHANNEL
 # renovate: datasource=github-releases depName=jdx/mise
 ARG MISE_VERSION=v2026.12.4
-# The commit that agent-ntfy, its hooks, the agent rules, review-watch, merge-gate, merge-pr, merge-watch, merge-report and the Paseo plugin are taken from.
+# The commit that agent-ntfy, its hooks, the agent rules, review-watch, merge-gate, merge-pr, merge-watch, merge-report, renovate-merge and the Paseo plugin are taken from.
 # renovate: datasource=git-refs depName=https://github.com/mmalyska/agent-platform
-ARG AGENT_PLATFORM_SHA=032a26da61ece8c90577c09fad72b31ff7c82364
+ARG AGENT_PLATFORM_SHA=825a5cef02661c60a9de2a3b26fe4d888d0074c6
 
 LABEL devcontainer.metadata='[{"remoteUser":"vscode","containerUser":"vscode","mounts":["source=dev-workstation-cache,target=/cache,type=volume"]}]'
 
@@ -35,6 +35,7 @@ RUN apt-get update \
       openssh-client \
       openssh-server \
       ripgrep \
+      tzdata \
       unzip \
       vim \
     && rm -f /etc/ssh/ssh_host_* \
@@ -71,6 +72,7 @@ RUN git init --quiet /tmp/agent-platform \
     && install -D -m 755 scripts/merge-pr /usr/local/bin/merge-pr \
     && install -D -m 755 scripts/merge-watch /usr/local/bin/merge-watch \
     && install -D -m 755 scripts/merge-report /usr/local/bin/merge-report \
+    && install -D -m 755 scripts/renovate-merge /usr/local/bin/renovate-merge \
     && install -d -m 755 /opt/agent-rules \
     && install -m 644 agent-rules/*.md /opt/agent-rules/ \
     && mkdir /opt/paseo-plugins \

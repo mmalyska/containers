@@ -116,6 +116,8 @@ command:
   test "$(stat -c %U:%a /usr/local/bin/merge-gate)" = root:755 && env HOME=/tmp merge-gate --help | grep -q 'usage. merge-gate': {exit-status: 0, timeout: 60000}
   # merge-pr, merge-watch and merge-report: installed root-owned, and they run with the image's own tools.
   test "$(stat -c %U:%a /usr/local/bin/merge-pr /usr/local/bin/merge-watch /usr/local/bin/merge-report | sort -u)" = root:755 && env HOME=/tmp merge-pr --help | grep -q 'usage. merge-pr' && env HOME=/tmp merge-watch --help | grep -q 'usage. merge-watch' && env HOME=/tmp merge-report --bogus 2>&1 | grep -q 'usage. merge-report': {exit-status: 0, timeout: 60000}
+  # renovate-merge: installed root-owned, loads merge-gate and merge-pr from beside it, and the image's Python resolves its time zone (tzdata).
+  test "$(stat -c %U:%a /usr/local/bin/renovate-merge)" = root:755 && env HOME=/tmp renovate-merge --help | grep -q 'usage. renovate-merge' && env HOME=/tmp python3 -I -c "from zoneinfo import ZoneInfo; import datetime; assert datetime.datetime(2026, 7, 1, tzinfo=ZoneInfo('Europe/Warsaw')).utcoffset() == datetime.timedelta(hours=2)": {exit-status: 0, timeout: 60000}
   merge-gate-without-github:
     exec: env -u GITHUB_TOKEN -u GH_TOKEN HOME=/tmp merge-gate mmalyska/agent-platform 1
     exit-status: 2
