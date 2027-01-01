@@ -40,19 +40,24 @@ RUN git init . \
  && git -C modules/mod-transmog fetch --depth 1 origin ${MOD_TRANSMOG_SHA} \
  && git -C modules/mod-transmog checkout FETCH_HEAD
 
-# Only the dbimport tool: no servers, scripts or module code. The module SQL is read at run time from
-# /azerothcore/modules (see import-with-modules.sh).
+# dbimport links the scripts and modules libraries, which AzerothCore only configures together with the
+# worldserver, so configure like the worldserver image (plus TOOLS_BUILD=db-only) and build only the dbimport
+# target. It ends up knowing the modules, so the runtime sets Updates.AllowedModules to none by default below.
 RUN cmake -B cmake-build \
       -DCMAKE_INSTALL_PREFIX=/azerothcore/env/dist \
-      -DAPPS_BUILD=none \
+      -DAPPS_BUILD=world-only \
       -DTOOLS_BUILD=db-only \
-      -DSCRIPTS=none \
-      -DMODULES=none \
+      -DSCRIPTS=static \
+      -DMODULES=static \
       -DCMAKE_BUILD_TYPE=RelWithDebInfo \
       -DCMAKE_CXX_COMPILER=clang++ \
       -DCMAKE_C_COMPILER=clang \
       -DBoost_USE_STATIC_LIBS=ON \
- && cmake --build cmake-build --target install -j$(nproc)
+ && cmake --build cmake-build --target dbimport -j$(nproc) \
+ && mkdir -p /out \
+ && find cmake-build -type f -name dbimport -perm -u+x -exec cp {} /out/dbimport \; \
+ && test -x /out/dbimport \
+ && cp src/tools/dbimport/dbimport.conf.dist /out/dbimport.conf.dist
 
 # The upstream db-import image is its runtime (same Ubuntu and libraries as the builder) with the source's
 # data/ and modules/ and the dbimport binary; replace all three with the pinned ones.
@@ -63,8 +68,10 @@ COPY --from=builder --chown=acore:acore /azerothcore-src/data /azerothcore/data
 COPY --from=builder --chown=acore:acore /azerothcore-src/modules/mod-solocraft /azerothcore/modules/mod-solocraft
 COPY --from=builder --chown=acore:acore /azerothcore-src/modules/mod-ah-bot /azerothcore/modules/mod-ah-bot
 COPY --from=builder --chown=acore:acore /azerothcore-src/modules/mod-transmog /azerothcore/modules/mod-transmog
-COPY --from=builder --chown=acore:acore /azerothcore/env/dist/bin/dbimport /azerothcore/env/dist/bin/dbimport
-COPY --from=builder /azerothcore/env/dist/etc/dbimport.conf.dist /azerothcore/env/ref/etc/dbimport.conf.dist
+COPY --from=builder --chown=acore:acore /out/dbimport /azerothcore/env/dist/bin/dbimport
+COPY --from=builder /out/dbimport.conf.dist /azerothcore/env/ref/etc/dbimport.conf.dist
 COPY --chmod=755 apps/azerothcore-db-import/import-with-modules.sh /import-with-modules.sh
+# No module SQL through dbimport unless a run asks for it: import-with-modules.sh applies and tracks it.
+ENV AC_UPDATES_ALLOWED_MODULES=""
 USER acore
 CMD ["/import-with-modules.sh"]
