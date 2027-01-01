@@ -71,7 +71,7 @@ COPY --from=builder --chown=acore:acore /azerothcore-src/modules/mod-transmog /a
 COPY --from=builder --chown=acore:acore /out/dbimport /azerothcore/env/dist/bin/dbimport
 COPY --from=builder /out/dbimport.conf.dist /azerothcore/env/ref/etc/dbimport.conf.dist
 COPY --chmod=755 apps/azerothcore-db-import/import-with-modules.sh /import-with-modules.sh
-# No module SQL through dbimport unless a run asks for it: import-with-modules.sh applies and tracks it.
+# No module SQL through dbimport unless a run asks for it: import-with-modules.sh applies it.
 ENV AC_UPDATES_ALLOWED_MODULES=""
 USER acore
 CMD ["/import-with-modules.sh"]
