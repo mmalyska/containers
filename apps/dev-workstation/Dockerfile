@@ -4,7 +4,7 @@ FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5
 ARG VERSION
 ARG CHANNEL
 # renovate: datasource=github-releases depName=jdx/mise
-ARG MISE_VERSION=v2026.12.4
+ARG MISE_VERSION=v2026.12.21
 # The commit that agent-ntfy, its hooks, the agent rules, review-watch, merge-gate, merge-pr, merge-watch, merge-report, renovate-merge and the Paseo plugin are taken from.
 # renovate: datasource=git-refs depName=https://github.com/mmalyska/agent-platform
 ARG AGENT_PLATFORM_SHA=fccfa897e27c3a5a6e492c5f2c9c4d0499241cca
