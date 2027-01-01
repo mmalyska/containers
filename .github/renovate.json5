@@ -7,9 +7,10 @@
   customManagers: [
     {
       customType: 'regex',
-      description: 'Update azerothcore module commit SHAs',
+      description: 'Update the azerothcore-wotlk and module commit SHAs of the worldserver and db-import images',
       managerFilePatterns: [
         '/apps/azerothcore-worldserver/Dockerfile/',
+        '/apps/azerothcore-db-import/Dockerfile/',
       ],
       matchStrings: [
         '# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\nARG [A-Z_]+=(?<currentDigest>[0-9a-f]{40})',

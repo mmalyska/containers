@@ -8,7 +8,7 @@
   "channels": [
     {
       "name": "stable",
-      "description": "AzerothCore WotLK database importer with mod-solocraft, mod-ah-bot, and mod-individual-progression SQL",
+      "description": "AzerothCore WotLK database importer with mod-solocraft, mod-ah-bot and mod-transmog SQL, built from the worldserver commits",
       "platforms": [
         "linux/amd64"
       ],
