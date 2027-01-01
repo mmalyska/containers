@@ -11,9 +11,10 @@ set -eo pipefail
 #   1. dbimport without modules, as before;
 #   2. every module file with --force, as before. An error other than "this is already there" stops the
 #      run before anything is recorded, so the next run starts the switch-over again;
-#   3. a MODULE row with an empty hash for each file of that database;
-#   4. dbimport with modules, from this same image: it re-hashes those rows from the files just applied,
-#      without applying them again (Updates.AllowRehash).
+#   3. once every untracked database applied cleanly, one INSERT per database of a MODULE row per file,
+#      with the hash dbimport would compute for the file just applied, so a later image with a changed
+#      file of the same name gets it applied, not just recorded;
+#   4. dbimport with modules, which now finds every module file applied and unchanged.
 # A new database takes the same path on its first run.
 
 MODULES_DIR=/azerothcore/modules
@@ -94,15 +95,26 @@ apply_all() {
   done < <(module_sql_files "$kind")
 }
 
-# Step 3 for one database: record every module file for dbimport.
+# dbimport's hash of an update file: SHA1 of its bytes in upper-case hex (UpdateFetcher, ByteArrayToHexStr).
+update_hash() {
+  local sum
+  sum=$(sha1sum "$1") || return 1
+  sum=${sum%% *}
+  echo "${sum^^}"
+}
+
+# Step 3 for one database: record every module file with its hash, in one INSERT, so a database has either
+# all of its rows or none.
 record_all() {
-  local kind="$1" host="$2" port="$3" user="$4" pass="$5" db="$6" f name
+  local kind="$1" host="$2" port="$3" user="$4" pass="$5" db="$6" f name hash values=""
   while IFS= read -r f; do
     name=$(basename "$f")
-    run_sql "$host" "$port" "$user" "$pass" "$db" -e \
-      "INSERT IGNORE INTO \`updates\` (\`name\`, \`hash\`, \`state\`, \`speed\`) VALUES ('${name//\'/\'\'}', '', 'MODULE', 0)" \
-      || return 1
+    hash=$(update_hash "$f") || return 1
+    values+="${values:+, }('${name//\'/\'\'}', '$hash', 'MODULE', 0)"
   done < <(module_sql_files "$kind")
+  [ -n "$values" ] || return 0
+  run_sql "$host" "$port" "$user" "$pass" "$db" -e \
+    "INSERT IGNORE INTO \`updates\` (\`name\`, \`hash\`, \`state\`, \`speed\`) VALUES $values"
 }
 
 dbimport_with_modules() {
@@ -123,8 +135,9 @@ if all_tracked; then
   exit 0
 fi
 
-echo "==> Running AzerothCore database import..."
-"$DBIMPORT"
+echo "==> Running AzerothCore database import (without module SQL)..."
+# An empty list turns module SQL off, also in a dbimport built with modules (its default is "all").
+AC_UPDATES_ALLOWED_MODULES="" "$DBIMPORT"
 
 echo "==> Module SQL is not tracked by dbimport yet: applying it once and recording it..."
 # Untracked databases, as "<kind> <host> <port> <user> <pass> <db>" argument lists. Every one of them is
@@ -146,7 +159,7 @@ for entry in "${untracked[@]}"; do
   record_all "$kind" "$host" "$port" "$user" "$pass" "$db" || exit 1
 done
 
-echo "==> Recording the module SQL hashes (dbimport with modules)..."
+echo "==> Checking the recorded module SQL (dbimport with modules)..."
 dbimport_with_modules
 
 echo "==> Module SQL import complete!"
